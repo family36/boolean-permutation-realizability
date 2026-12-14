@@ -1,0 +1,891 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{array,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The complexity of realizing Boolean permutations with prescribed dependencies},
+            pdfauthor={Keita Yamamoto}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\NEXP}{\mathrm{NEXP}}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\PSPACE}{\mathrm{PSPACE}}
+\newcommand{\coNP}{\mathrm{coNP}}
+\newcommand{\SigTwo}{\Sigma_2^{\mathrm P}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Real}{\textnormal{\textsc{Realizability}}}
+\newcommand{\ok}{\mathcal{D}}
+\newcommand{\ind}{\mathbf{1}}
+\emergencystretch=2em
+
+\title{The complexity of realizing Boolean permutations\\
+with prescribed dependencies}
+\author{Keita Yamamoto}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Given a square zero-one matrix, can it describe exactly which input bits
+influence each output bit of a permutation? We prove that this decision
+problem is $\NEXP$-complete. It remains so when only three rows have
+weight greater than three, their supports are pairwise disjoint, and
+every column has weight at most four. With two such rows the problem
+is $\PSPACE$-hard. When all row and column weights are two or three,
+the problem is $\SigTwo$-complete; when in addition the ternary rows
+have pairwise disjoint supports it is $\NP$-complete. On the former
+class, checking given local tables is $\coNP$-complete. The reductions
+satisfy strict Hall inequalities and allow large girth in the incidence
+graph. A key step is to propagate a collision along a chosen directed
+cycle for \emph{any} putative realization. With one long row, this
+forces a prescribed Boolean function to occur as a first difference
+on a control slice in every realization, up to input translations. We obtain sharp bounds for degree
+and for the sizes of algebraic and Walsh supports. Only local lemmas
+have been formalized in Lean. Section~\ref{sec:ai} describes the use of
+AI tools.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Let $F=(f_1,\ldots,f_n)$ be a map from $\F_2^n$ to itself. Its
+\emph{dependency matrix} has entry $(i,j)$ equal to one if
+$f_i(x+e_j)\ne f_i(x)$ for some $x$, and zero otherwise.
+The input of \Real{} is an explicitly given $n\times n$ zero-one matrix
+$M$, with $n\ge1$. We ask whether $M$ is the dependency matrix of a
+permutation. Thus the $i$th coordinate must use every member of
+$S_i=\{j:M_{ij}=1\}$ essentially and may use no other variable.
+No truth tables are given. If the ones were merely \emph{allowed}
+dependencies, the problem would reduce to finding a perfect matching.
+
+In Boolean network terminology we prescribe the exact interaction graph:
+there is an arc $j\to i$ for $j\in S_i$, with loops allowed. For alphabets
+of size at least three, Gadouleau proved that a permutation exists if and only
+if the digraph has a cycle cover~\cite[Corollary~4]{gad-rank}.
+The Boolean case occurs in his question~\cite[Problem~14]{gad-survey}:
+``Which classes of graphs do not attain the $2^{\alpha_1(D)}$ upper bound
+on $\mathrm{rank}^+[D,2]$?''
+Here $\alpha_1(D)$ is the maximum number of arcs with distinct tails and
+distinct heads, and the rank in question is the maximum image size with
+exact interaction graph $D$. When $\alpha_1(D)=n$, attainment is exactly
+\Real. Our reductions stay in this case. They do not decide whether
+the rank bound is attained in the absence of a cycle cover.
+
+The bipartite incidence graph has the rows on one side, the columns on
+the other, and an edge for each one. A cycle cover of the interaction
+graph amounts to a perfect matching in this bipartite graph. In particular,
+Hall's inequalities
+\[
+             \left|\bigcup_{i\in I} S_i\right|\ge |I|
+                  \qquad(I\subseteq\{1,\ldots,n\})
+\]
+are necessary: the outputs in $I$ must take all $2^{|I|}$ possible
+values. We say that \emph{strict Hall} holds if Hall holds and the
+inequality is strict for every nonempty proper $I$. This rules out a
+smaller square subsystem of outputs reading just as many inputs.
+Another necessary condition is linear independence over $\F_2$ of
+the rows of weight one or two: their local functions must be parity
+up to a constant. Indeed, every coordinate of a permutation is balanced,
+and these are the only balanced functions of one or two bits with
+the required essential variables.
+
+Almost all digraphs with a cycle cover are realizable over
+$\F_2$~\cite[Lemma~12]{universal}. Yamamoto's \emph{Exact interaction graphs
+of bijective Boolean networks over $\F_2$}~\cite{yamamoto} shows that
+Hall's inequalities and the independence condition just described are
+jointly sufficient at binary corank at most one, but gives
+counterexamples at corank two. It also records the $\NEXP$ upper bound
+and the $\SigTwo$ upper bound for bounded row weight, and asks
+\cite[p.~24]{yamamoto}: ``Is realizability NP-hard already for rows of size
+at most $3$?'' We give matching lower bounds for both upper bounds and
+identify an $\NP$-complete subclass.
+
+For a \emph{given} Boolean map of locality three, Rudoy~\cite{rudoy}
+proved $\coNP$-completeness of testing bijectivity. His construction
+also arranges literal-labelled clause gadgets in a cycle and witnesses
+failure of injectivity with a collision. For the existence problem we
+must force a collision even if all local functions are chosen afresh.
+
+Related complexity classifications are known for fixed and periodic
+points. Bridoux, Durbec, Perrot and Richard~\cite[Theorems~7 and~8
+of the arXiv version]{fixed} study the extreme numbers of fixed points
+compatible with a \emph{signed} interaction graph. For fixed $k\ge1$,
+deciding whether some compatible network has fewer than $k$ fixed
+points is $\NEXP$-complete, and $\SigTwo$-complete for any fixed
+in-degree bound $d\ge2$. On unsigned digraphs, Bridoux, Gadouleau,
+Kutner and Richard~\cite[Theorems~2 and~5]{period} give a general
+model-checking upper bound that covers injectivity. Their hardness
+theorem prescribes the action on points of specified periods, not
+bijectivity on the entire cube. For example, if $M=I_n$, every
+realization is a translation. Selecting any set of periods therefore
+retains either zero or $2^n$ points, so no fixed finite list of
+nonempty target permutations can match these restrictions for all $n$.
+
+Riis~\cite[Theorem~1]{riis} proves undecidability for a different
+bijectivity problem: can a tuple of composed terms define a permutation
+over \emph{some} finite alphabet of size at least two? Repeated operation
+symbols share a table. Here the alphabet is binary, each row has its
+own table, and every listed argument must be essential. It is this
+combination of requirements that our lower bounds address.
+
+All reductions below are polynomial-time many-one reductions. We write
+$\NEXP$ for nondeterministic exponential time.
+
+\subsection{Results}
+
+Call rows of weights two and three \emph{binary} and \emph{ternary},
+respectively, and rows of weight at least four \emph{long}.
+The \emph{binary-row graph} has the columns as vertices and one edge
+for each binary row. Its paths are measured in edges, with isolated
+vertices allowed.
+
+\begin{theorem}\label{thm:main}
+\Real{} is $\NEXP$-complete. The problem remains $\NEXP$-complete under
+all the following restrictions at once:
+\begin{enumerate}
+\item Exactly three rows are long. Their supports are pairwise disjoint.
+      All remaining rows are binary or ternary.
+\item Every column has weight two, three or four. Distinct rows meet in
+      at most one column.
+\item The binary-row graph is a union of vertex-disjoint paths of
+      length at most $20$.
+\item The matrix satisfies strict Hall.
+\end{enumerate}
+\end{theorem}
+
+The restrictions can be checked in polynomial time. For strict Hall,
+find a perfect matching and identify each row with its matched column.
+Draw arcs from each such column to all other columns in its matched row.
+A set of rows is tight exactly when its matched columns have no outgoing
+arc to their complement. Strict Hall is therefore equivalent, in the
+presence of the matching, to strong connectivity of this digraph.
+
+The upper bound follows by guessing the local truth tables, testing the
+essential variables and checking all pairs of inputs. Even with direct
+scans of the tables this takes nondeterministic time $2^{O(n)}$.
+By the nondeterministic time hierarchy theorem~\cite{seiferas},
+$\NP\subsetneq\NEXP$. Thus Theorem~\ref{thm:main} rules out even
+polynomial-size certificates verifiable in polynomial time for all
+positive instances, without a separation assumption about the
+polynomial hierarchy. This consequence concerns the full problem,
+not the bounded-row-weight cases below.
+
+With two long rows we obtain $\PSPACE$-hardness
+(Corollary~\ref{cor:two}), not a matching upper bound.
+Corollary~\ref{cor:girth} allows girth at least $n^{1-\varepsilon}$
+in the incidence graph for any fixed rational $0<\varepsilon<1$,
+if we drop the bound on path lengths. The parameter $n$ is always
+the order of the resulting matrix.
+Section~\ref{sec:subcubic} proves $\SigTwo$-completeness when all
+row and column weights are two or three, $\coNP$-completeness for
+checking specified local functions there, and $\NP$-completeness of
+existence when the ternary supports are pairwise disjoint.
+Section~\ref{sec:forced} uses a single long row to force large
+algebraic degree, many monomials and large Walsh support. These last
+statements restrict \emph{every} realization, even when the remaining
+local functions may all be chosen afresh.
+
+\subsection{Proof idea}
+
+An arc in the graph of the reduction will mean that decoding
+one bit may require another. For particular choices of the local
+functions, a reverse topological order gives a decoder whenever the
+active dependencies contain no directed cycle. The converse is harder:
+the matrix gives only supports, so a proposed decoder might fail even
+though a different choice of functions works.
+
+We use two features of Boolean permutations to prove a converse.
+First, binary outputs join different occurrences of a symbol into a
+path. In a collision, all copies of the symbol then have the same
+\emph{difference} between the two inputs. Their initial values remain
+independent. Second, a block of five ternary rows can either transmit
+or suppress a difference of one, regardless of the chosen local
+functions in a permutation. Thus we can isolate one directed cycle
+by suppressing differences on every other arc. A three-row switch
+makes at least one of two routes available at each value of its
+controls. The choices over all control values form a Boolean function
+of a prescribed set of arguments. This is where dependency quantified
+Boolean formulas enter the proof.
+
+\section{Functions with prescribed arguments}\label{sec:source}
+
+Let $C(U,X)$ be a Boolean circuit, with $U$ a vector of bits and
+$X=(X_1,\ldots,X_T)$. For $1\le i\le T$ let $S_i^*$ be a set of
+indices of $U$; write $U_{S_i^*}$ for the corresponding subvector.
+In the reduction, these sets are pairwise disjoint and nonempty.
+We ask whether
+\begin{equation}\label{eq:skolem}
+ \exists f_1,\ldots,f_T\quad\forall U:\qquad
+ C\bigl(U,f_1(U_{S_1^*}),\ldots,f_T(U_{S_T^*})\bigr)=1 .
+\end{equation}
+Here each $f_i$ is a single Boolean function, which may ignore any
+of its listed arguments. This last convention differs from exact
+dependence in \Real.
+
+Fung and Tan~\cite[Theorems~4 and~5]{ft} prove $\PSPACE$-completeness
+for two existential variables and $\NEXP$-completeness for three
+in dependency quantified Boolean formulas. Their hardness constructions
+use disjoint arguments: for three functions these are the separate
+tuples $(\bar x_i,u_i,v_i)$ used to query a succinct three-colouring.
+More generally, one can make the argument sets disjoint by giving each
+function its own universal copies, retaining the original bits for $C$,
+and making the test automatically true unless all copies equal the
+originals. Restricting to consistent copies recovers exactly the original
+condition. An empty argument set may be padded by a fresh universal bit
+and that bit fixed to zero in the reverse implication. We use the circuit
+form of~\eqref{eq:skolem} and take gates of fan-in at most two.
+
+\begin{lemma}\label{lem:normalize}
+In size linear in the circuit and its input list one can construct a CNF
+$\psi(U,X,Y)$ with clauses of sizes one to three such that, for every
+fixed $U,X$,
+\begin{equation}\label{eq:bad}
+                  \exists Y\ \psi(U,X,Y)\qquad\Longleftrightarrow\qquad
+                  C(U,X)=0.
+\end{equation}
+Each variable of $U$ and $X$ occurs once positively and once negatively.
+Each variable of $Y$ occurs three times, with both signs represented.
+\end{lemma}
+\begin{proof}
+Write gate consistency and output zero as clauses, adding a variable
+for each gate. For a two-input gate exclude each incorrect input-output
+triple by a clause. For each bit $d$ of $U$ or $X$, replace all its
+occurrences by a new proxy $y_d$ and then add
+$(\neg d\lor y_d)$ and $(d\lor\neg y_d)$. These are now the only
+occurrences of $d$.
+
+For each auxiliary variable, including proxies, split its $r$ occurrences
+into $r$ distinct variables $y_1,\ldots,y_r$. Add the clauses
+$(\neg y_j\lor y_{j+1})$ with indices taken cyclically. Discard unused
+variables. For $r=1$ retain the tautological clause, counting its two
+occurrences separately. The implications force equality of all copies
+and give each new variable one occurrence of each sign in addition to
+its original occurrence. This preserves satisfiability for every fixed
+$U,X$, proving~\eqref{eq:bad}.
+\end{proof}
+
+\section{Directed cycles as counterexamples}\label{sec:cycle}
+
+We describe an intermediate directed graph. Its arcs point from a
+vertex to a vertex that it may need for decoding. They are \emph{not}
+the arcs of the interaction graph of the final matrix.
+
+The graph has ordinary vertices and switches $R_1,\ldots,R_T$.
+Partition the ordinary vertices into groups. Group $g$ has one
+control bit $p_g$. A colour $\kappa_j\in\F_2$ is chosen for each ordinary
+vertex $j$. This vertex is active precisely when $p_{g(j)}=\kappa_j$.
+A switch is always active but keeps only one of its two outgoing arcs.
+The choice is a function of designated control bits. For each control
+vector $p$, first restrict the switches to the selected arcs and then
+take the induced subgraph on the active vertices. We seek colours and
+choice functions making this \emph{active graph} acyclic for every $p$.
+
+\subsection{The layers and the controls}
+
+For each $i$ in turn make three layers: a single ordinary vertex
+(the guard), the single switch $R_i$, and two ordinary vertices
+$A_i^1,A_i^0$ (the anchors). Follow these $3T$ layers by one layer
+per clause of $\psi$, with one vertex per literal occurrence. All
+occurrence vertices are ordinary, including both occurrences in a
+tautological clause. Arrange the layers cyclically. Put in all arcs
+from each layer to its successor, including the last to the first.
+The only outgoing arcs of $R_i$ go to its two anchors, and the choice
+bit is the superscript of the selected one.
+
+Use the groups in Table~\ref{tab:groups}. In every group associated with
+a bit of $U$ or $Y$, join every positive occurrence to every negative
+one by a digon (two opposite arcs). In each two-vertex anchor group,
+add a digon between its members. Ignore duplicate arcs. The choices
+at $R_i$ may depend only on $P_{S_i^*}=(P_u:u\in S_i^*)$ and $s_i$.
+These are physical control bits, not yet identified with logical values.
+The graph before any restriction is loopless and strongly connected.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+One group for each & Ordinary vertices in that group & Control\\
+\midrule
+$u$ in $U$ & Its positive and negative occurrences & $P_u$\\
+$y$ in $Y$ & Its three occurrences & $p_g$\\
+$i$, true anchor & $A_i^1$ and the negative occurrence of $X_i$ & $p_g$\\
+$i$, false anchor & $A_i^0$ and the positive occurrence of $X_i$ & $p_g$\\
+$i$, guard & The guard immediately before $R_i$ & $s_i$\\
+\bottomrule
+\end{tabular}
+\caption{Each group has a separate bit. The two anchor groups for
+one switch do not share a control.}\label{tab:groups}
+\end{table}
+
+\subsection{Reading a truth assignment}
+
+If no control vector gives an active cycle, the two ends of each added
+digon must have different colours: otherwise one control value activates
+both. Conversely, once the ends have different colours, neither arc of
+the digon can occur on an active cycle. This includes any arc that also
+joins consecutive layers.
+
+For the rest of this section assume that the digon constraints hold.
+All positive occurrences of a given $U$ or $Y$ variable have the same
+colour, and its negative occurrences have the other colour. Declare
+the variable true when the group bit matches the positive colour.
+In particular the logical assignment $U$ differs from the physical
+vector $P$ by a fixed coordinatewise complementation, say
+$U=P+\epsilon$. Every assignment to $Y$ can be chosen independently
+of $P$.
+
+All surviving arcs go from one layer to the next. A cycle must therefore
+pass through every guard and switch. Set each $s_i$ equal to the colour
+of its guard, fix $P$, and let $X_i$ be the bit selected at $R_i$.
+An active cycle has to use $A_i^{X_i}$. Activating that anchor
+deactivates the false occurrence of $X_i$ by their common digon.
+The true occurrence can be activated independently because it belongs
+to the group of the \emph{other} anchor. That other anchor cannot be
+reached from the switch. It follows that
+\begin{equation}\label{eq:cycle}
+\begin{split}
+ &\text{some setting of the remaining controls gives an active cycle}\\
+ &\hspace{40mm}\Longleftrightarrow\qquad \exists Y\ \psi(P+\epsilon,X,Y).
+\end{split}
+\end{equation}
+Indeed, each clause visited on a cycle has an active, hence true,
+literal. In the opposite direction, choose a true occurrence per
+clause and activate those occurrences and the selected anchors. All
+successive choices are joined by arcs, giving a cycle in one turn.
+If a guard is inactive there is no cycle at all.
+
+Consequently a solution of~\eqref{eq:skolem} gives active graphs with
+no cycles. Colour positive $U$ occurrences one and guards zero,
+complete the digon constraints, and use the choice
+$f_i(P_{S_i^*})+s_i$ at switch $i$. Conversely, given successful
+colours and choices, fix each guard bit at its activating value and
+substitute $P=U+\epsilon$ in the choices. They now depend only on
+their permitted argument sets. Equations~\eqref{eq:cycle}
+and~\eqref{eq:bad} show that they solve~\eqref{eq:skolem}.
+
+\section{From the directed graph to a matrix}\label{sec:matrix}
+
+We now specify \emph{supports}, without prescribing any local function.
+All sums are in $\F_2$. Each vertex $j$, including a switch, has a
+state symbol $x_j$. For an arc $e$ ending at $j$, a block called a
+\emph{wire} uses $x_j$ and has a terminal $q_e$ at the tail of $e$.
+It will be possible to recover $q_e$ from $x_j$ and the outputs.
+In the converse direction the relevant question is which differences
+at $q_e$ can accompany a difference at $x_j$.
+
+\subsection{Copies and differences}
+
+Each control bit $p_g$ is a single physical input column, shared at all
+its occurrences. For every other symbol use a \emph{different physical
+column at each occurrence}. Join the columns of each such symbol into
+a path in any order, adding a binary output row for each edge. These
+are the \emph{path rows}. Except for the control bits, each occurrence
+in the displayed lists below is therefore private to one nonbinary row.
+
+For a pair of inputs $w,w'$ write $\Delta w=w'+w$. In any permutation
+every path row is parity up to a constant. Its output agrees on the
+pair precisely when the differences at its ends are equal. Thus one
+difference per symbol is necessary and sufficient to preserve all path
+outputs. There is no equality constraint on the base values of the
+copies. For instance, three copies of a symbol may have initial values
+$(0,1,0)$ and final values $(1,0,1)$: their common difference is one.
+
+A difference $d$ is \emph{possible} for a row function $h$ if some
+base $w$ satisfies $h(w+d)=h(w)$. When controls are held fixed, we
+apply this definition to the resulting slice of $h$. If each nonbinary
+row permits its indicated differences, then all these local pairs can
+be realized at once, provided the control values are fixed consistently
+and differences agree on copies of each symbol. This follows by
+choosing a witnessing base independently on the private columns of
+each row. The resulting path outputs need not take any predetermined
+values; they need only agree between the two inputs. We will use this
+observation to construct a collision, meaning a pair of \emph{distinct}
+inputs with equal full outputs.
+
+In the forward construction the path rows will be parities. Their
+outputs determine the offsets (pairwise XORs) among all copies of each
+symbol. Recovering any one copy then recovers all its copies. We use
+this convention whenever we speak of recovering a symbol.
+
+\subsection{A wire with two choices of difference}
+
+The wire $H(j)$ with downstream symbol $j$ and terminal $q$ uses four
+fresh internal symbols $a,b,c,d$. Its five rows, before copying, are
+\begin{equation}\label{eq:wire}
+ (q,a,b),\qquad (j,a,c),\quad (j,a,c),\qquad (j,b,d),\quad (j,b,d).
+\end{equation}
+The two rows with the same displayed symbols have disjoint physical
+supports. There are no controls in the wire. A simultaneous difference
+is one common difference per symbol, possible in each row. Call the
+wire \emph{stable} if $\Delta q=\Delta j=0$ permits only the zero
+simultaneous difference. Stability is necessary in any realization:
+a nonzero internal difference could be combined with zero differences
+everywhere outside the wire.
+
+\begin{lemma}[Wire]\label{lem:wire}
+There is a choice of functions with the prescribed essential variables
+for which $j$, the outputs and the copy offsets determine all the
+symbols of $H(j)$. Conversely, for \emph{any} stable wire with the
+prescribed essential variables, both pairs
+\[
+          (\Delta j,\Delta q)=(1,0),\qquad(1,1)
+\]
+extend to simultaneous differences.
+\end{lemma}
+
+\begin{proof}
+For decoding take parity in the first row and the first row of each
+repeated pair. In the second row of each pair take, respectively,
+\[
+                       a+j(a+c),\qquad b+j(b+d).
+\]
+These use all three arguments. Given $j$, the parity of the first
+pair gives $a+c$, adjusted for the known offsets. The other row gives
+one of the two bits, hence both. Recover $b,d$ likewise and then $q$.
+
+For the converse, a direction that is not possible must flip the
+output at \emph{every} base. Two facts will be useful.
+\begin{enumerate}
+\item If input coordinate $k$ is essential, then for each direction $v$
+      at least one of $v,v+e_k$ is possible. Otherwise both translations
+      always flip the output, so their sum $e_k$ never changes it.
+\item A function on three bits with two distinct always-flipping
+      directions is affine. The directions span a plane. Subtract a
+      linear function taking value one on both directions. What remains
+      is constant on cosets of that plane, hence is a function of
+      one bit, and is affine. With full essential support the original
+      function must then be parity up to a constant.
+\end{enumerate}
+
+Call $(\Delta j,\Delta a)$ a hole of the first repeated pair if neither
+choice of $\Delta c$ works for both rows. There is at most one hole.
+Indeed, by the first fact each row accepts at least one choice at any
+specified $(\Delta j,\Delta a)$. At a hole the rows must each reject
+one choice. Two holes would therefore give two distinct always-flipping
+directions in each row. Both rows would be parities up to constants,
+which have no hole since $\Delta c=\Delta j+\Delta a$ always works.
+The same holds for the second pair with $(\Delta j,\Delta b)$.
+
+At least one pair must have a hole at $(0,1)$. Otherwise, with
+$\Delta j=\Delta q=0$, both $\Delta a$ and $\Delta b$ could be chosen
+freely. Among the four values of $(a,b)$ at fixed $q$, two give
+the same first-row output. Use their nonzero difference and complete
+both pairs, contradicting stability.
+
+Suppose the second pair has this hole, interchanging the pairs if
+necessary. At $\Delta j=1$ it now accepts either $\Delta b$, while
+the first pair accepts at least one $\Delta a$. Fix such a $\Delta a$.
+For either prescribed $\Delta q$, essentiality of $b$ in the first
+row lets us choose $\Delta b$ by the first fact. Complete the two
+pairs independently.
+\end{proof}
+
+We call $(1,1)$ transmission, and call setting $\Delta q=0$ a cut.
+For $\Delta j=0$ a cut is always available by taking equal local inputs.
+
+\subsection{Rows of the matrix}
+
+Each arc $e=(i,j)$ gets its own wire $H(x_j)$, with terminal $q_e$.
+All symbols announced as fresh below and all internal symbols of
+different wires are distinct.
+
+\paragraph{Ordinary vertices.}
+For each ordinary vertex $j$ make a rooted binary tree whose leaves
+are the terminals of the arcs leaving $j$. Each internal node has
+two children. Give it a fresh parent symbol $w$ and one \emph{branch
+row} $(w,w_1,w_2)$ on the parent and its two children. Write $b_j$
+for the root, which is just the leaf if the outdegree is one. Add the
+\emph{main row}
+\[
+                             (x_j,p_{g(j)},b_j).
+\]
+
+\paragraph{Switches.}
+There is no such tree or main row at $R_i$. Write $x=x_{R_i}$,
+let $b_+,b_-$ be the terminals for its arcs to $A_i^1,A_i^0$,
+respectively, and use two fresh symbols $z_+,z_-$. The three rows are
+\begin{equation}\label{eq:switch}
+ B_+:(x,z_+,b_+),\qquad B_-:(x,z_-,b_-),\qquad
+ F_i:(P_{S_i^*},s_i,z_+,z_-).
+\end{equation}
+Only the controls use the same physical columns elsewhere. In
+particular, the occurrences of $z_+$ in $B_+$ and $F_i$ are distinct.
+
+\paragraph{Auxiliary wires for the controls.}
+For each group make two further wires targeting states of vertices.
+For a group of three, target the two occurrences of the majority sign.
+For a group of two, target its two members. For a singleton guard,
+target that guard and the switch immediately following it. Let $u,v$
+denote the two fresh terminals. Add two fresh symbols $t,r$ and the
+three rows
+\begin{equation}\label{eq:aux}
+                       (t,u,v),\qquad(r,u,v),\qquad(p_g,r,t).
+\end{equation}
+Taking parities, the XOR of these outputs gives $p_g$ after correction
+by the known offsets of $u,v,r,t$. In particular, we recover the
+control \emph{before} decoding either auxiliary wire. In the converse
+argument, cut both auxiliary wires and use zero differences at
+$u,v,r,t,p_g$ to accommodate any downstream state differences.
+
+Finally apply the copy convention and add the path rows.
+Section~\ref{sec:size} checks that this gives a square matrix.
+
+\subsection{Consequences of an arbitrary realization}
+
+\begin{lemma}[Ordinary vertices]\label{lem:ordinary}
+In any realization every main row flips at every base on changing
+its state $x_j$ alone. Every branch row likewise flips on changing its
+parent symbol alone. Thus, in local physical coordinates, these
+functions have the forms
+\[
+             x_j+g_j(p_{g(j)},b_j),\qquad w+h(w_1,w_2).
+\]
+\end{lemma}
+\begin{proof}
+If a main row admitted difference one in its state alone, choose a
+base witnessing this, including its value of the group bit. Give only
+this state difference one among the states. Cut every wire, including
+the auxiliary ones. All tree and switch differences are then zero,
+and we can leave all other rows unchanged. The copy convention gives
+a collision.
+
+Proceed down each tree from its root. If a branch row admitted a
+change in its parent symbol alone, set all its descendants and all
+off-path tree symbols to difference zero. For each ancestor, the
+child differences are known. Since that row always flips in its
+own symbol, exactly one choice of its own difference preserves its
+output at any fixed base. Continue through the main row. Choose the
+other states unchanged and cut every wire as before. The original
+nonzero change again gives a collision. The displayed forms now
+follow by evaluating each row at zero in its always-flipping position.
+\end{proof}
+
+A branch of a switch \emph{transmits} at fixed values of its controls
+if $\Delta x=1$, the terminal of the branch has difference one and the
+other terminal difference zero, and some differences of $z_+,z_-$
+make all three row differences possible.
+
+\begin{lemma}[Controlled switch]\label{lem:switch}
+In any realization, at every fixed value of $(P_{S_i^*},s_i)$, at
+least one branch of~\eqref{eq:switch} transmits. The set of such branches
+depends only on these controls.
+\end{lemma}
+\begin{proof}
+Let $H$ be the two-input slice of $F_i$. We use bit strings for
+differences in the displayed order of each row, and in order
+$(z_+,z_-)$ for $H$. With both terminal differences zero no nonzero
+internal difference can preserve the three outputs. Otherwise all
+other states could be left unchanged, and cutting every wire would
+give a collision. This is local stability.
+
+Suppose $100$ is possible in $B_+$. It is then impossible in $B_-$
+by stability, since $H$ admits $00$. Thus $B_-$ always flips in $x$.
+Since $b_-$ is essential, there is a base where changing $b_-$ flips
+the output, so changing $x$ as well restores it. Difference $101$
+is possible in $B_-$. Together with $100$ in $B_+$ and $00$ in $H$
+this transmits the negative branch. The opposite case is symmetric.
+
+Otherwise both rows always flip in $x$. By essentiality of the other
+two positions, each admits both $110$ and $101$. At least one of
+$10,01,11$ is possible in $H$ since a bit cannot distinguish four
+inputs. The last would combine with $110$ in both rows to contradict
+stability. If $10$ is possible, combine it with $110$ in $B_+$ and
+$101$ in $B_-$ to transmit the negative branch. If $01$ is possible,
+interchange the signs. All these local tests depend on the controls
+only through $H$.
+\end{proof}
+
+\subsection{Equivalence}
+
+\begin{theorem}\label{thm:compile}
+The constructed matrix is realizable if and only if~\eqref{eq:skolem}
+holds. In any realization, choose at each ordinary vertex $j$ any
+value $\kappa_j$ for which $g_j(\kappa_j,b_j)$ depends on $b_j$.
+At each switch and each setting of its controls, choose any transmitting
+branch. All these choices exist, and every such selection makes the
+active graph acyclic for every control vector.
+\end{theorem}
+
+\begin{proof}
+First assume~\eqref{eq:skolem}. Use the colours and choices at the end
+of Section~\ref{sec:cycle}. Take parities for the path rows, branch
+rows, the three auxiliary rows~\eqref{eq:aux}, and both $B$ rows of
+each switch. Use the decoding functions of Lemma~\ref{lem:wire} in
+every wire. Take the ordinary main rows and the long rows to be
+\begin{equation}\label{eq:positive}
+ \begin{aligned}
+    &x_j+[p_{g(j)}=\kappa_j]\,b_j,\\
+ F_i&=\sum_{u\in S_i^*}P_u+
+  \begin{cases}
+     z_+,& f_i(P_{S_i^*})+s_i=1,\\
+     z_-,& f_i(P_{S_i^*})+s_i=0.
+  \end{cases}
+ \end{aligned}
+\end{equation}
+Brackets denote a truth value. Each main row uses all three arguments.
+In $F_i$, the guard bit makes both $z$ positions essential, and is
+itself essential when $z_+\ne z_-$. Setting $z_+=z_-=0$ shows that
+every listed $P_u$ is essential, even if $f_i$ is constant.
+
+Recover the offsets from all path outputs and then the control
+bits from~\eqref{eq:aux}. Inactive ordinary vertices immediately give
+their states. Since the active graph is acyclic, among vertices still
+to decode there is one with no retained outgoing arc to another such
+vertex. For an ordinary vertex all its successors are then known.
+Decode its outgoing wires, recover the root from the leaves using the
+branch rows, and read the state from its main row. For a switch only
+the selected successor is needed. Decode its wire, obtain the selected
+$z$ from~\eqref{eq:positive}, and recover $x$ from the corresponding
+$B$ row. After all states are known, recover the remaining wires,
+tree values, unselected $z$ positions and auxiliary symbols. This
+recovers the entire input.
+
+Conversely fix any realization. The choices in the theorem exist by
+Lemmas~\ref{lem:ordinary} and~\ref{lem:switch} and essentiality of
+$b_j$. Suppose some control vector gives a directed cycle in the
+active graph. Take a simple such cycle, fix those controls in both
+inputs, and assign differences as follows.
+\begin{enumerate}
+\item Give difference one precisely to the states on the cycle.
+      Transmit in the wires of the cycle arcs. Cut all other wires,
+      including the auxiliary ones, by Lemma~\ref{lem:wire}.
+\item At an ordinary vertex of the cycle, exactly one leaf has
+      difference one. Give difference one to exactly the symbols on
+      its path to the root. Each branch row on this path has just
+      one changed child. Essentiality of that child gives a base
+      where changing it flips the output, so the change of the parent
+      cancels it. In the main row the state change cancels the root
+      change by the choice of $\kappa_j$.
+\item At a switch of the cycle, only the selected terminal changes.
+      Use the transmitting difference in the three rows. At all
+      other switches and all ordinary vertices outside the cycle,
+      take zero local differences in their vertex rows and trees.
+      Use zero differences in~\eqref{eq:aux}.
+\end{enumerate}
+These local choices agree on all symbol differences. Their bases
+can be taken simultaneously because all controls have been fixed and
+all remaining occurrences are private copies. All outputs agree,
+yet a state has changed. This contradicts injectivity. By
+Section~\ref{sec:cycle} the resulting choices yield~\eqref{eq:skolem}.
+\end{proof}
+
+\section{Size and structural restrictions}\label{sec:size}
+
+Let $N$ be the number of ordinary vertices, $T$ the number of
+switches, $V=N+T$, $E$ the number of arcs before restriction, and $G$
+the number of groups. The auxiliary wires are not counted in $E$.
+There are $B=E-2T-N$ branch rows, since a binary tree with $d$ leaves
+has $d-1$ internal nodes. Before copying, both the number of nonbinary
+rows in the main construction and the number of its noncontrol symbols
+are
+\[
+                   N+3T+B+5E=6E+T.
+\]
+Each group adds thirteen nonbinary rows and thirteen symbols, including
+its control: two wires and the three rows of~\eqref{eq:aux}. Each
+extra copy of a symbol adds one column and one path row. The matrix
+is therefore square. The main construction has $2N+8T+3B+15E$
+noncontrol occurrences. Each group adds another $38$ such occurrences
+and one physical control, so the order is
+\begin{equation}\label{eq:size}
+                     n=18E-V+3T+39G .
+\end{equation}
+The number of arcs is linear in the number of vertices because the
+layers have size at most three and the added digons have bounded
+degree. The matrix is constructible in polynomial time without knowing
+any values of the functions in~\eqref{eq:skolem}.
+
+\paragraph{Weights and intersections.}
+A control occurs in its group's main rows and the last row of
+\eqref{eq:aux}. A $Y$ group has three members and an anchor group
+has two. A bit $P_u$ occurs in two main rows and at most one long
+row, since the argument sets are disjoint. A guard bit occurs in its
+main row and one long row besides~\eqref{eq:aux}. Thus each control
+has column weight three or four. Each $F_i$ is long because $S_i^*$
+is nonempty. These rows are pairwise disjoint, and every other
+nonbinary row uses at most one control.
+
+An ordinary vertex has at most three predecessors from the previous
+layer and at most two from added digons. Any ordinary vertex targeted
+by an auxiliary wire belongs to at most one added digon and is targeted
+by just one such wire. Thus an ordinary state occurs in at most five
+wires and has at most $1+4\cdot5=21$ copies, including its main-row
+occurrence. A switch state has two occurrences in the $B$ rows and
+four in each of two wires, one from its guard and one auxiliary.
+Every other noncontrol symbol occurs two or three times. Each
+noncontrol column therefore lies in one nonbinary row and one or two
+path rows, giving weight two or three. The path lengths are at most
+twenty. Distinct nonbinary rows can intersect only in controls.
+No nonbinary row in this construction repeats a symbol, so none
+contains both endpoints of a path edge. Two path edges share at
+most one endpoint.
+
+\begin{lemma}[Lifting strict Hall]\label{lem:lift}
+Suppose the nonbinary rows before copying satisfy strict Hall on the
+symbols. Replace noncontrol occurrences by distinct copies, add the
+path rows, and keep each control as one column. If every column occurs
+in a nonbinary row, the resulting matrix satisfies strict Hall.
+\end{lemma}
+\begin{proof}
+Select a nonempty proper set of rows. For each symbol count the columns
+it contributes to the union of the selected supports, minus the number
+of selected path edges for that symbol. This is at least one for each
+symbol read by a selected nonbinary row, and always nonnegative, by
+the forest inequality. This proves the strict inequality when the
+selected nonbinary rows form a nonempty proper subset of all nonbinary
+rows. If none are selected use the forest inequality alone. If all are
+selected, every column is already read. The equality of row and column
+counts is preserved by copying.
+\end{proof}
+
+To apply the lemma, match the main and branch rows to their state and
+parent symbols. Match~\eqref{eq:wire} in order to $q,a,c,b,d$,
+and~\eqref{eq:aux} to $t,r,p_g$. At a switch match $B_+,B_-,F_i$
+to $x,z_-,z_+$, respectively. In the digraph of the matching the
+switch contains the cycle
+$x\to z_+\to z_-\to x$ and can reach both terminals.
+Every original arc becomes a directed path through a tree or switch
+and a wire to the target state. All internal symbols of a wire are
+reachable from its terminal and can reach its target. The original
+digraph was strongly connected, so all main noncontrol symbols are
+mutually reachable. Each group control is reachable from its main
+rows, and the auxiliary symbols lie on routes from that control back
+to the main construction. This proves strong connectivity and thus
+strict Hall on the symbols. Lemma~\ref{lem:lift} applies.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Take $T=3$ in Section~\ref{sec:source}. Theorem~\ref{thm:compile}
+and the size and support checks above give the required reduction.
+The upper bound was established in Section~\ref{sec:intro}.
+\end{proof}
+
+\begin{corollary}\label{cor:two}
+Replacing three long rows by two in Theorem~\ref{thm:main} gives a
+$\PSPACE$-hard problem.
+\end{corollary}
+\begin{proof}
+Use $T=2$ and the two-function hardness result of~\cite[Theorem~4]{ft}.
+The construction and all bounds are unchanged.
+\end{proof}
+
+\subsection{Girth by subdivision}
+
+\begin{lemma}\label{lem:subdivide}
+Replace each binary row $(u,v)$ by a path of $L\ge1$ binary rows
+from $u$ to $v$, using $L-1$ fresh columns per path. This preserves
+realizability and preserves strict Hall when it holds. If deleting
+the binary rows leaves a forest in the incidence graph, the new
+incidence graph has girth at least $2L$.
+\end{lemma}
+\begin{proof}
+Use parities along each new path. Summing gives the old endpoint
+parity, which is the old output up to a known constant. After recovering
+the old input, recover the new columns successively. Conversely, keep
+the nonbinary functions from a realization of the subdivided matrix
+and use endpoint parities on the old edges. In a collision of this
+smaller map, the differences at the two ends of every edge agree.
+Assigning the same difference along the whole path gives a collision
+of the larger map, since every new binary function is parity up to
+a constant.
+
+For strict Hall, fix a perfect matching before subdivision. If a
+binary row is matched to $u$, orient its new path from $u$ to $v$
+and match each new row to the preceding column along the path.
+In the digraph of this matching the arc $u\to v$ has simply been
+subdivided. This preserves strong connectivity.
+Finally, a cycle in the incidence graph must use a binary row. All
+internal vertices on the corresponding subdivided path have degree
+two, so the cycle uses that whole path, of length $2L$ in the
+incidence graph.
+\end{proof}
+
+\begin{corollary}\label{cor:girth}
+In Theorem~\ref{thm:main} and Corollary~\ref{cor:two}, drop only
+the bound of twenty on path lengths. One may then require girth
+at least $n^{1-\varepsilon}$ in the bipartite incidence graph,
+for any fixed rational $0<\varepsilon<1$.
+\end{corollary}
+\begin{proof}
+After deleting the binary rows every noncontrol column is a leaf.
+Among the remaining rows only the pairwise disjoint long rows can
+read more than one control. Hence the remaining graph is a forest.
+Apply Lemma~\ref{lem:subdivide} with $L=n_0^d$, where $n_0$ is
+the order before subdivision and $d$ is a fixed integer at least
+$1/\varepsilon$. The new order satisfies $n\le n_0L$, so
+$n^{1-\varepsilon}\le L$. The new columns have weight two and the
+other restrictions persist. Testing the girth bound takes polynomial
+time by shortest cycles and integer powering.
+\end{proof}
+
+\input{subcubic}
+\input{forced}
+
+\section{Scope and verification}\label{sec:scope}
+
+The unconditional $\NP$ exclusion follows from the unbounded-row
+reduction. For bounded row weight we do not assume that $\NP$ differs
+from $\SigTwo$. Nor do the lower bounds for algebraic normal forms
+give lower bounds on arbitrary circuit size. The explicit realization
+attaining the bounds in Corollary~\ref{cor:degree} has a polynomial-size circuit.
+
+The proofs do not rely on a numerical search. Four local implications
+have also been checked in Lean~4.36 with Mathlib, in
+\texttt{Wire.lean}:
+\begin{itemize}
+\item \texttt{Wire.transmission} proves the two possible terminal
+differences in the converse of Lemma~\ref{lem:wire} under its local
+stability hypothesis.
+\item \texttt{Wire.controlled} proves the alternative of the two routes
+in Lemma~\ref{lem:switch}, for a single fixed two-input slice.
+\item \texttt{Wire.selector} proves the disjunction in
+Lemma~\ref{lem:twoport}, not the extension assertion.
+\item \texttt{Wire.forced} gives the derivative in the first switch
+input $z_+$ when a surjective branch function is the only possible
+choice at every index of a family of two-input slices.
+\end{itemize}
+The only dependencies reported by the Lean kernel checks are
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+The formalization does not cover the complete reductions. In particular
+the interpretation of copies, the derivation of stability from global
+injectivity, the assembly of collisions, the decoders, graph and
+complexity arguments, and the algebraic and spectral bounds remain
+mathematical proofs outside the formalization.
+
+\section{Use of AI tools}\label{sec:ai}
+
+OpenAI GPT-6.3 Astra agents developed the constructions, drafted and
+checked the arguments, consulted the cited literature, wrote the local
+Lean proofs and prepared the manuscript. Separate agents reviewed the
+principal reductions and checked individual gadgets. The agents
+exchanged intermediate results, so these checks were not blind.
+They do not constitute external peer review. No line-by-line human
+verification of the proofs or computations is claimed.
+
+\section{Questions}
+
+The reduction uses three long rows for $\NEXP$-hardness. What is the
+complexity with only one or two such rows? In particular, does the
+two-row problem have a polynomial-space algorithm? Our constructions
+also use many binary rows to separate occurrences. They leave open
+how far the hardness persists when every row has weight at least
+three. The computational classification here concerns recognition,
+not a structural description of all realizable matrices.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}

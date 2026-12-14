@@ -1,0 +1,7 @@
+leanprover/lean4:v4.36.0 -j1 -M1350 timeout 45 s/call
+48cb63c2c57e04dfa427e7a66328fcf788c0d9e28ffe43ba218b7c591d07a442 Wire.lean
+'Wire.transmission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wire.selector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wire.controlled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wire.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+verified

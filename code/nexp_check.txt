@@ -1,0 +1,3 @@
+local triples=53824 rigid=2640 stable=464 PASS
+good=True V=24 E=54 G=12 n=1425 controls=4096 explicit_collisions=0 decoded=5 PASS
+good=False V=24 E=54 G=12 n=1425 controls=4096 explicit_collisions=8 decoded=5 PASS

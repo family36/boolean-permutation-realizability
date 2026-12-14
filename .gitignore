@@ -1,0 +1,15 @@
+/.git/
+/formal/.lake/
+__pycache__/
+*.pyc
+*.olean
+*.ilean
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc

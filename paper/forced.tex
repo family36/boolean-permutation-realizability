@@ -1,0 +1,129 @@
+\section{Forcing a function inside every realization}\label{sec:forced}
+
+The reduction also gives an obstruction to approaches that search only
+for low-degree or sparse polynomials.  This is an obstruction imposed
+by the matrix itself: none of the other coordinates is prescribed as
+a function.  We use the algebraic normal form (ANF), the unique
+multilinear polynomial over $\F_2$ representing a Boolean function.
+
+\begin{theorem}\label{thm:force}
+Let $h:\F_2^r\to\F_2$ be nonconstant, of degree $d$, and given by a
+fan-in-two circuit of size $L$.  One can construct a realizable matrix
+of order $n=O(r+L)$ with only one row of weight greater than three.
+This row, denoted by $F$, has weight $r+3$.  In every realization,
+for some $\epsilon\in\F_2^r$ and $\sigma\in\F_2$,
+\begin{equation}\label{eq:forced}
+ F(P,\sigma,z_++1,z_-)+F(P,\sigma,z_+,z_-)=h(P+\epsilon)
+\end{equation}
+for all $P,z_+,z_-$.  The minimum possible degree of $F$ is $d+1$,
+and this is also the minimum possible maximum coordinate degree.
+The matrix satisfies strict Hall, has column weights in $\{2,3,4\}$,
+and any two distinct rows meet in at most one column.  Its binary-row
+paths have length at most twenty.
+\end{theorem}
+
+\begin{proof}
+Use the construction of Sections~\ref{sec:source}--\ref{sec:size}
+for the circuit testing $X=h(U)$, with one switch, one guard and
+one pair of anchors.  The switch sees all $r$ universal bits.
+The counterexample formula encodes $X\ne h(U)$.  Nothing in the
+construction of the graph or its compilation requires three switches:
+the guard, switch, anchor layer and clause layers still form a ring,
+and the indegree bounds used for the copy paths are unchanged.
+The circuit produces $O(r+L)$ clauses and occurrences, including the
+proxies and cyclic implications.  Since layer width is at most three
+and each occurrence lies on a bounded number of added digons, the
+number of arcs, and hence the order of the matrix, is $O(r+L)$.
+
+For the forward construction choose the guard active at $s=0$ and set
+\[
+ F(P,s,z_+,z_-)=\sum_j P_j+z_-+(z_++z_-)(h(P)+s).
+\]
+The two branch inputs are essential because $s$ toggles the selected
+branch, and $s$ is essential at $z_+\ne z_-$.  All $P_j$ are essential already at $z_+=z_-=0$.
+When the guard is active, the selected bit is exactly $h(P)$, so
+there is no counterexample cycle.  With the guard inactive the ring
+is broken.  The decoding proof applies, and all other rows have
+degree at most two.
+
+Conversely, fix any realization and choose active values for the
+ordinary vertices as in the converse of Theorem~\ref{thm:compile}.
+Set $s$ to the active value $\sigma$ of the guard.  The resulting
+identification of logical and physical universal inputs has the
+form $U=P+\epsilon$, for a fixed $\epsilon$.  By
+Lemma~\ref{lem:switch} at least one branch can transmit at each $P$.
+In fact \emph{every} transmitting branch must have bit $h(P+\epsilon)$.
+Otherwise the counterexample formula is satisfiable at that $P$
+with the wrong branch.  We can activate its anchor and witnesses
+for all the clauses, and transmit around a cycle using that very
+branch, a contradiction.
+
+Write $H(z_+,z_-)=F(P,\sigma,z_+,z_-)$ and use the local difference
+notation from Lemma~\ref{lem:switch}.  Suppose $100$ is possible in
+$B_+$.  Then $100$ is impossible in $B_-$ by local stability.
+Essentiality of $b_-$ thus makes $101$ possible in $B_-$.  With
+difference $00$ in $H$ the negative branch can therefore transmit
+for \emph{all} $P$, contrary to nonconstancy of $h$.  Interchanging
+the signs shows that $100$ is impossible in both rows, so $110$
+and $101$ are possible in each.  Consequently $11$ is impossible
+in $H$: combining it with $110$ in both rows violates stability.
+
+If $h(P+\epsilon)=1$, difference $10$ is impossible in $H$,
+since it would transmit the negative branch using $110$ in $B_+$
+and $101$ in $B_-$.  Thus toggling $z_+$ always changes the output.
+If $h(P+\epsilon)=0$, the analogous argument rules out $01$ in $H$.
+Then $01$ and $11$ both always change the output, so their sum $10$
+never does.  This proves~\eqref{eq:forced}.  A first difference lowers
+degree by at least one, restriction cannot increase it, and a translation
+preserves the highest-degree homogeneous part.  The degree bound
+follows, with equality in the displayed construction.
+\end{proof}
+
+\begin{corollary}\label{cor:degree}
+For every $k\ge1$ there is a realizable matrix of order $O(k)$ as
+above with a single long row of weight $w=2k+2$ whose minimum degree
+is $w-1$ and whose minimum ANF size is $2^{k+1}-1$ monomials.  Both
+minima are attained simultaneously.  In every realization this row
+has exactly $2^{2k+1}$ nonzero Walsh coefficients on its $w$ inputs.
+\end{corollary}
+
+\begin{proof}
+Take $r=2k$ and
+\[
+ h(P)=\prod_{j=1}^k(1+P_{2j-1}P_{2j}).
+\]
+This function has a linear-size circuit and depends essentially on
+every input.  Delete the guard, its control and its auxiliary group,
+and join the last clause layer directly to the switch.  The switch
+now has at most three incoming arcs and is not an auxiliary target,
+so its state has at most $2+4\cdot3=14$ copies.  The other bounds
+and strong connectivity are unchanged.  A realization is obtained
+by taking $F=h(P)z_++(1+h(P))z_-$, with no guard or parity summand:
+all variables are already essential.  The converse just proved now
+applies on the entire domain.  Together with the impossibility of
+difference $11$ it gives, with $H(P)=h(P+\epsilon)$,
+\[
+ F=c(P)+H(P)z_++(1+H(P))z_- .
+\]
+In particular the degree is $2k+1$, the maximum possible for a
+balanced function of $w$ variables (its truth-table weight is even).
+
+Each translated factor has at least two ANF terms.  The pairs of
+variables are disjoint, so all products of terms from different
+factors give distinct monomials.  Thus $H$ has at least $2^k$ terms
+and $1+H$ at least $2^k-1$.  Their contributions to $F$ cannot
+cancel one another or any term of $c$.  Equality holds with
+$\epsilon=0$ and $c=0$.
+
+For a frequency $\lambda$, the Walsh coefficient is the sum over
+input words $v$ of $(-1)^{F(v)+\lambda\cdot v}$.  Summing first over
+$z_+,z_-$ leaves only the two frequencies $(1,0)$ and $(0,1)$ on
+these bits.  For each frequency on $P$, the corresponding coefficients
+are four times signed sums over the one-set and zero-set of $H$,
+respectively.  Their sizes $3^k$ and $4^k-3^k$ are both odd, so neither
+sum can vanish.  There are exactly $2\cdot 4^k$ nonzero coefficients.
+\end{proof}
+
+The exponential lower bound concerns expanded ANFs, not arbitrary
+Boolean circuits.  The realization used to attain it has a short
+factored description.

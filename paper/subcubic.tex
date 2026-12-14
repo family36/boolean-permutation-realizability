@@ -1,0 +1,349 @@
+\section{The subcubic boundary}\label{sec:subcubic}
+
+An unbounded truth table is not the only source of difficulty.
+Even when every local function fits in eight bits, choosing the tables
+and verifying a given choice lead to different decision problems.
+For verification, Rudoy~\cite{rudoy} already proved $\coNP$-completeness
+at locality three using a cycle of clause gadgets. Our verification
+result imposes the additional restrictions below simultaneously;
+our realizability results do not take any local tables as input.
+
+Call a column \emph{shared} if it occurs in at least two ternary rows.
+Let $\mathcal C$ consist of the matrices satisfying strict Hall and the
+following conditions:
+\begin{itemize}
+\item Every row and column has weight two or three. Distinct rows meet
+in at most one column.
+\item The binary rows, viewed as edges on the columns, form a disjoint
+union of paths (isolated vertices are allowed).
+\item Each ternary row reads at most one shared column. Each shared
+column occurs in three ternary rows and no binary row.
+\end{itemize}
+Write $\mathcal C_0$ for the subclass with no shared column.
+
+\begin{theorem}\label{thm:subcubic}
+Realizability on $\mathcal C$ is $\SigTwo$-complete.
+\end{theorem}
+\begin{corollary}\label{cor:fixed}
+On $\mathcal C$, deciding whether given local truth tables realize
+the matrix by a permutation is $\coNP$-complete.
+\end{corollary}
+\begin{theorem}\label{thm:disjoint}
+Realizability on $\mathcal C_0$ is $\NP$-complete.
+\end{theorem}
+
+All three statements remain true with the additional requirement that
+the bipartite incidence graph have girth at least $n^{1-\varepsilon}$,
+for any fixed rational $0<\varepsilon<1$.
+All shape conditions are polynomial-time testable: strict Hall uses
+a perfect matching and strong connectivity after contraction, and
+girth uses shortest cycles and integer powering.
+
+\subsection{A switch with two ports}
+
+We use the copy convention of Section~\ref{sec:matrix}. Even two
+occurrences of one symbol \emph{in the same row} stand for distinct
+physical inputs. Equal outputs on the path rows identify the
+differences of the copies, not their base values.
+
+The switch has two state symbols $P,N$, two incoming values $U,V$
+to be recovered from successor states, and private symbols $a,b$.
+Its four rows are
+\begin{equation}\label{eq:fourport}
+ A:(P,P,N),\qquad B:(P,U,a),\qquad C:(N,V,b),\qquad D:(a,a,b).
+\end{equation}
+A local difference is \emph{allowed} if some base input gives equal
+outputs at that difference. A joint difference must be allowed in
+every row, with common differences for like symbols.
+Call the switch stable if $\Delta U=\Delta V=0$ permits no nonzero
+joint difference.
+
+\begin{lemma}\label{lem:twoport}
+In a stable switch with the indicated essential supports, every pair
+$(\Delta U,\Delta V)$ extends to a joint difference. Moreover, at least
+one of the following is allowed:
+\begin{itemize}
+\item only $P,U$ change;
+\item only $N,V$ change.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+Fix the offsets between copies. At each fixed $U,V$, stability makes
+the map from $P,N,a,b$ to the four outputs injective, hence bijective.
+Taking preimages of the same output at two choices of $U,V$ proves
+the extension claim.
+
+Row $A$ allows $110$ or $001$, in displayed order. Otherwise both
+directions always flip $A$. Subtracting the sum of the first and third
+coordinates makes it invariant under both translations, hence a
+function of a one-dimensional quotient. Thus $A$ is affine.
+Full support would make it parity up to a constant, which allows $110$.
+
+If $A$ allows $110$, stability forbids $100$ in $B$: otherwise $P$
+alone could change. So $B$ always flips in its first argument. As
+$U$ is essential, at some base changing $U$ also flips $B$; changing
+both leaves $B$ unchanged. This gives the first alternative.
+If $A$ allows $001$, the same argument with $C$ gives the second.
+\end{proof}
+
+Both choices have useful implementations. Take $B,C$ to be parities.
+For the $P$ choice take $A$ to be parity and
+$D=a_1+b(a_1+a_2)$, with subscripts distinguishing copies.
+For the $N$ choice take $D$ to be parity and
+$A=P_1+N(P_1+P_2)$. All arguments are essential. With the copy offsets
+known, the external values needed to recover each state are
+\[
+\begin{array}{c|cc}
+ \text{choice}& P & N\\ \hline
+ P & U,V & \text{none}\\
+ N & V   & V
+\end{array}
+\]
+Indeed, in the first case $A$ yields $N$, then $V$ gives $b$ through
+$C$, $D$ gives $a$, and $U$ gives $P$ through $B$.
+In the second case $D$ yields $b$, then $V$ gives $N$ and hence $P$;
+$U$ is only needed later to recover $a$.
+Crucially, $P$ may need $V$ in \emph{both} cases.
+
+\subsection{Routing through the switch}
+
+Take a loopless digraph $D_0$ with positive outdegrees. Its vertices are ordinary vertices in pairs, and ports
+$P,N$ in switch pairs. Either kind may be absent. We require strong connectivity after
+adding both arcs between the ports of each switch for this connectivity
+test only. Arcs of $D_0$ point from a
+state to a state it may need for decoding.
+Use the wires of Lemma~\ref{lem:wire}, binary trees, and auxiliary
+construction of Section~\ref{sec:matrix} as follows.
+Each arc $i\to j$ gets a fresh wire $H(x_j)$, where a port's state is
+the port itself. The wire terminals $q_e$ of the outgoing arcs of $i$
+are the leaves of a full binary tree with branch rows $(z,u,v)$,
+parent first. A single leaf is its own root. At an ordinary vertex
+use the main row $(x_i,p_g,b_i)$ of Lemma~\ref{lem:ordinary} with
+tree root $b_i$ and control
+$p_g$ common to its pair $g$. Use two auxiliary wires targeting the
+two vertices of $g$ and the three auxiliary rows
+$(t,u,v),(r,u,v),(p_g,r,t)$, where $u,v$ are their terminals.
+At a switch use~\eqref{eq:fourport} with the two tree roots as $U,V$,
+instead of two main rows. Only the controls escape the copy convention.
+
+For a choice of one port per switch and a bit $\kappa_i$ per ordinary
+vertex, define $D^-(p)$ by deleting outgoing arcs of unchosen ports
+and of ordinary vertices with $p_g\ne\kappa_i$.
+Let $D^+(p)$ also include $P\to j$ for every original arc $N\to j$,
+at every switch, irrespective of the chosen port.
+
+\begin{lemma}\label{lem:routing}
+If the matrix is realizable, there are choices for which $D^-(p)$ is
+acyclic for every $p$. Conversely, choices making $D^+(p)$ acyclic for
+every $p$ give a realization.
+\end{lemma}
+
+\begin{proof}
+First fix an arbitrary realization. In a collision argument keep
+all controls unchanged. Every wire can be cut, meaning that its
+terminal difference is zero regardless of the target difference.
+In particular the auxiliary rows can all be kept unchanged.
+A failure of switch stability would give a collision by cutting every
+wire and using zero differences elsewhere. Each main row must always
+flip in its state: otherwise change just that state and cut all wires.
+Thus it is $x_i+g_i(p_g,b_i)$, and essentiality of $b_i$ gives a value
+$\kappa_i$ of $p_g$ at which changing $b_i$ flips the row.
+
+Each branch row must likewise always flip in its parent symbol.
+Proceed from the root downwards. If a row allows its parent alone
+to change, take this difference, keeping the descendants unchanged.
+At each ancestor the already established flip property lets us choose
+its own difference to preserve its output. At the top use the main
+row or the extension assertion of Lemma~\ref{lem:twoport}, keeping
+the other tree root unchanged. All leaves still have zero difference,
+so all wires can be cut. This would be a nontrivial collision.
+
+Choose a port as in Lemma~\ref{lem:twoport} at each switch.
+Suppose $D^-(p)$ has a simple directed cycle. It contains at most
+one port of each switch. Change precisely the states on the cycle, transmitting
+on its arcs and cutting all other wires. At each visited vertex the
+unique changed leaf is propagated up to its root: at each branch
+write the output as the parent plus a function of the two children.
+The changed child is essential, so some base gives a change cancelling
+the parent flip. At the top the main row cancels by the choice of
+$\kappa_i$, or the chosen port transmits by Lemma~\ref{lem:twoport}.
+All local bases are independent except for the already fixed controls.
+This gives a collision.
+
+Conversely, use the displayed switch implementations, main rows
+$x_i+[p_g=\kappa_i]b_i$, and the decoding tables of Lemma~\ref{lem:wire}; use parity for
+branches, auxiliary rows and path rows. Recover the offsets first, then
+each control by summing the three auxiliary rows and correcting for
+those offsets. In reverse topological order in $D^+(p)$, each state has all
+the successors it needs by the table above. A known successor gives
+the whole corresponding wire, and known leaves give the root.
+After all states, recover any unused wires, tree values and private
+switch symbols. This recovers the entire input.
+\end{proof}
+
+\paragraph{Shape of the matrix.}
+With $G$ ordinary pairs, $s$ switches and $E$ arcs, the number of
+ternary rows and the number of symbols before copying both equal
+\[
+  5E+(E-2G-2s)+2G+4s+13G=6E+2s+13G.
+\]
+Here $E-2G-2s$ counts branch rows. Copying adds a path row for each
+extra column, giving a square matrix of order $18E+6s+37G$.
+Each noncontrol symbol occurs at least twice. In the path for $P$
+put its occurrence in $B$ between its two occurrences in $A$;
+likewise separate the two $a$ occurrences in $D$ by the one in $B$.
+No path edge then lies within one ternary row. This proves the degree
+and intersection claims.
+
+For strict Hall, match $A,B,C,D$ to $P,a,N,b$, respectively. In the
+directed graph from each matched symbol to the other symbols of its
+row, this gives $P\to N\to b\to a\to P$ with exits to $U,V$.
+With the usual matching for the other rows, original arcs lift to
+paths through the trees and wires. Every control is reached from
+its main rows and returns through the auxiliary wires. Thus this
+graph is strongly connected. Lemma~\ref{lem:lift} lifts strict Hall
+to the physical columns.
+
+\subsection{Two quantifiers under simultaneous degree bounds}
+
+\begin{proof}[Proof of Theorem~\ref{thm:subcubic}]
+Membership follows by guessing at most eight bits per row, checking
+the essential supports, and universally testing separation of distinct
+input pairs.
+
+For hardness start with
+\[
+                 \exists X\ \forall Y\quad \neg\varphi(X,Y)
+\]
+for a CNF $\varphi$ of clause width at most three. We may assume
+$X\ne\varnothing$, at least two nonempty clauses, exactly one positive
+and one negative occurrence of each $x\in X$, and three occurrences
+in total for each $y\in Y$, including both signs.
+For clarity, start with a polynomial-time predicate for the two
+quantifiers, and encode its failure by gate clauses, placing the
+auxiliary variables in $Y$. Add a dummy existential bit if necessary.
+As in Section~\ref{sec:source}, substitute a fresh $Y$-proxy for each
+$x$ and enforce equality by two clauses; split each $Y$-variable into
+one copy per occurrence, adding a cycle of implications. Retain
+both literal occurrences even in a one-copy tautology.
+For every fixed $X$ these operations preserve the existence of a
+counterexample. A bounded-occurrence starting point is also given by
+the complement of \cite[Theorem~3.4, arXiv version]{ddls}.
+
+Build one stage per $x$, followed by one per clause, in cyclic order.
+Each stage consists of disjoint directed paths. Join the end of every
+path to the start of every path in the next stage, also at the wrap.
+In the stage of $x$ take a switch $P,N$ and four ordinary vertices
+$L,R,T,F$, all fresh, on the paths
+\[
+             L\longrightarrow P\longrightarrow T,\qquad
+             N\longrightarrow R\longrightarrow F .
+\]
+Pair $L$ with $R$. Choosing $P$ means true, choosing $N$ means false.
+In a clause stage put one path for each literal occurrence:
+\begin{itemize}
+\item For a positive occurrence of $x$, use a single ordinary vertex
+paired with $F$ of the variable stage; for a negative occurrence pair it with $T$.
+\item For each pair of opposite occurrences of a variable $y$, insert a
+fresh ordinary vertex in each of their paths and pair the two.
+Thus each such occurrence has one or two vertices, in any fixed order.
+\end{itemize}
+Add both arcs between the members of each ordinary pair, coalescing
+duplicate arcs. This digraph is strongly connected and has linear size.
+
+If $D^-(p)$ is always acyclic, the members of each ordinary pair have
+opposite bits, since otherwise a control value activates their digon.
+With opposite bits the added arcs cannot lie on a cycle.
+For fixed switch choices, some $D^-(p)$ contains a cycle if and only if
+some $Y$ satisfies $\varphi$ at the chosen $X$. Indeed a cycle traverses
+all stages. It uses no paired vertices together, hence cannot choose
+a false $X$-literal or conflicting $Y$-literals. Choosing one traversed
+path per stage therefore gives consistent true literals for all clauses.
+Conversely, given a satisfying assignment, take the selected paths of
+the variable stages and one true literal per clause. No pair has
+both ends on the chosen paths, so the controls can activate all these paths simultaneously.
+
+The extra arcs of $D^+(p)$ are just $P\to R$. Any cycle using this
+arc must enter $P$ from $L$, but $L$ and $R$ cannot both have outgoing
+arcs. Thus for opposite bits the two acyclicity tests agree.
+Lemma~\ref{lem:routing} now proves both directions.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:fixed}]
+A support error or a collision certifies failure. For hardness start
+with unsatisfiability of a 3-CNF, put its variables in $Y$, and add a
+single unused bit in $X$ before the normalization above. Supply the
+tables of the constructive direction with that bit true and opposite
+bits on each ordinary pair. If the formula is unsatisfiable these
+tables work. Otherwise both settings of the dummy bit admit a
+counterexample, so no tables work.
+\end{proof}
+
+\subsection{No shared columns}
+
+\begin{proof}[Proof of Theorem~\ref{thm:disjoint}]
+For membership, guess the tables and check support and balance locally.
+Binary rows must be affine by balance. For row $i$, let $A_i$ consist of input differences
+that flip it at every base. Because the ternary supports are disjoint,
+the map is injective exactly when the $A_i$ cover all nonzero differences:
+otherwise the local equal-output bases can be chosen simultaneously.
+
+Here is a polynomial test of that cover. Each $A_i$ is empty or an
+affine space avoiding zero: constant-difference directions form a
+subspace on which the difference value is linear. These data are
+computed locally and lifted to the full input space. Choose a linear
+form $\ell_i$ equal to one on $A_i$, using zero for an empty set.
+The forms must be a basis, since a nonzero vector in their common
+kernel is uncovered. In these coordinates $e_i$ can only belong to
+$A_i$, so check this and write $A_i=e_i+K_i$. Draw $i\to j$ for
+$j\ne i$ when $e_j\notin K_i$. If this graph is acyclic, any nonempty
+support has a sink in its induced graph, and that sink's $A_i$ covers
+its indicator. Otherwise the indicator of a shortest directed cycle
+is uncovered: inside the cycle only the successor's unit vector among
+the other cycle vertices is missing from $K_i$, and rows outside the
+cycle have coordinate zero. This proves membership.
+
+For hardness, deciding whether a digraph can be colored with two
+colors without a monochromatic directed cycle is $\NP$-complete
+\cite[Theorem~3.1, author version]{bokal}. We may take a strongly
+connected loopless digraph with at least two vertices. Indeed, discard
+arcs between strongly connected components and join consecutive
+components in any ordering by a single digon each. A valid coloring
+extends by independently reversing the colors in each next component
+as needed; no monochromatic cycle can use a joining arc. Trivial
+instances can be handled separately.
+
+Replace every vertex by a switch, with no ordinary vertices. For each
+original arc $i\to j$ put $P_i\to P_j$ and $N_i\to N_j$.
+The two layers are individually strongly connected and the port
+pairs join them in the connectivity test.
+In $D^-(p)$, here with no controls, a cycle is precisely a monochromatic
+cycle for the port choices. The extra arcs of $D^+(p)$ all go from
+the $P$ layer to the $N$ layer, never back. They create no cycles.
+Lemma~\ref{lem:routing} gives the claimed equivalence.
+\end{proof}
+
+\begin{remark}\label{rem:fewshared}
+The same $\NP$ upper bound holds in $\mathcal C$ with at most
+$c\lceil\log_2(n+1)\rceil$ shared columns, for any fixed positive
+integer $c$. Run the cover test for every assignment to the shared
+\emph{base} bits, still allowing all differences. The remaining
+ternary bases are independent. Each flip set is again empty or
+affine: a row reads at most one shared bit, say $p_g$. If no flip
+difference changes $p_g$, use the fixed slice and impose
+$\Delta p_g=0$. Otherwise the two slices are translates of one
+another up to complementation. Differences changing $p_g$ can be
+traversed in reverse, and those preserving it have the same flip
+test on both slices. Thus the flip set is the unconditional one.
+Hardness already holds with no shared columns.
+\end{remark}
+
+Finally, the ternary incidence subgraph in $\mathcal C$ is a forest:
+a cycle would need two shared columns in each of its rows. Thus the
+subdivision argument of Lemma~\ref{lem:subdivide} and
+Corollary~\ref{cor:girth} applies to
+all three reductions. For given tables use parity on the subdivided
+paths; an old collision extends along each such path, and a decoder
+can recover the old path parities by summation. This proves the
+additional girth assertions.

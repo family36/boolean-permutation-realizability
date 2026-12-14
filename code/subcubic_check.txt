@@ -1,0 +1,2 @@
+x=0 G=5 E=24 n=623 control_words=32 decoded=31 explicit_collisions=1 PASS
+x=1 G=5 E=24 n=623 control_words=32 decoded=32 explicit_collisions=0 PASS

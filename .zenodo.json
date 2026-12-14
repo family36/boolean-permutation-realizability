@@ -1,0 +1,21 @@
+{
+  "title": "The complexity of realizing Boolean permutations with prescribed dependencies",
+  "creators": [
+    {
+      "name": "Yamamoto, Keita"
+    }
+  ],
+  "description": "The input is a square binary matrix. Does a permutation of the Boolean cube have exactly those essential dependencies? The manuscript gives reductions for unrestricted and bounded row weights, and matrices that force a high-degree coordinate in every realization. The Lean files cover four local statements, not the full reductions. Paper and documentation: CC BY 4.0. Source code: MIT.",
+  "keywords": [
+    "Boolean networks",
+    "interaction graphs",
+    "permutations",
+    "NEXP",
+    "dependency quantified Boolean formulas",
+    "algebraic normal form"
+  ],
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "license": "cc-by-4.0",
+  "access_right": "open"
+}
