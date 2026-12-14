@@ -5,7 +5,7 @@
       "name": "Yamamoto, Keita"
     }
   ],
-  "description": "The input is a square binary matrix. Does a permutation of the Boolean cube have exactly those essential dependencies? The manuscript gives reductions for unrestricted and bounded row weights, and matrices that force a high-degree coordinate in every realization. The Lean files cover four local statements, not the full reductions. Paper and documentation: CC BY 4.0. Source code: MIT.",
+  "description": "This preprint studies which binary matrices specify exactly the essential dependencies of a Boolean permutation. It gives complexity classifications for unrestricted and bounded row weights and bounds on functions forced by the dependency pattern. A Lean supplement checks a simplified unrestricted reduction in both directions and its polynomial output-size bound. It does not formalize the sparse strengthening or the machine-model complexity arguments. The work was carried out with AI assistance and has not been peer reviewed. The manuscript, documentation and records are licensed under CC BY 4.0. Lean and Python code are licensed under MIT.",
   "keywords": [
     "Boolean networks",
     "interaction graphs",
@@ -17,5 +17,6 @@
   "upload_type": "publication",
   "publication_type": "preprint",
   "license": "cc-by-4.0",
-  "access_right": "open"
+  "access_right": "open",
+  "version": "1.0.0"
 }

@@ -1,6 +1,7 @@
 cff-version: "1.2.0"
 message: "If you use this research or software, please cite it as below."
 title: "The complexity of realizing Boolean permutations with prescribed dependencies"
+version: "1.0.0"
 authors:
   - family-names: Yamamoto
     given-names: Keita
@@ -13,4 +14,4 @@ keywords:
   - dependency quantified Boolean formulas
   - algebraic normal form
 abstract: >-
-  The input is a square binary matrix. Does a permutation of the Boolean cube have exactly those essential dependencies? The manuscript gives reductions for unrestricted and bounded row weights, and matrices that force a high-degree coordinate in every realization. The Lean files cover four local statements, not the full reductions.
+  The input is a square binary matrix. Does a permutation of the Boolean cube have exactly those essential dependencies? The manuscript gives reductions for unrestricted and bounded row weights, and matrices that force a high-degree coordinate in every realization. The Lean supplement checks four local results, a simplified unrestricted reduction in both directions and its polynomial output-size bound. The sparse strengthening and machine-model complexity arguments are not formalized.
