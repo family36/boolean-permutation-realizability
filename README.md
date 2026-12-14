@@ -20,6 +20,8 @@ This is a **research preprint for review**. The global reductions and complexity
 
 This work concerns the same realizability question studied in [Exact interaction graphs of bijective Boolean networks over F₂](https://github.com/family36/dependency-matrices). The older work is not a release of this manuscript.
 
+**Lean supplement (14 December 2026):** The [end-to-end reduction](formal/reduction/README.md) now verifies a simplified, unrestricted reduction in both directions and its polynomial output-size bound. It does not formalize the published sparse strengthening or the machine-model complexity arguments. The original PDF remains unchanged.
+
 ## AI use and review
 
 OpenAI `gpt-6.3-astra` agents contributed to mathematical exploration, literature search, proof development, formal verification, manuscript preparation and review. Separate agents checked the arguments and statements. These checks are not external peer review. No line-by-line human verification or claim of priority is implied.

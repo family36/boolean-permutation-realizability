@@ -1,0 +1,91 @@
+isolated clean rebuild; no prior local olean files
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release) Mathlib manifest revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842 -j1 -M1350, timeout 55 s per module
+checking Base 0a54273eb5562c37367a9d84c3a3404a99c23d6911b205dea3bdf2e580ba8f81
+checking Locality 514317dff0f88047db9f34aab9e12d054e183a0c5ec7447f1e3485545947f7bf
+checking Wire 48cb63c2c57e04dfa427e7a66328fcf788c0d9e28ffe43ba218b7c591d07a442
+'Wire.transmission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wire.selector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wire.controlled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wire.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+checking GadgetDefs c642e862b06094deb4bc85a6d47c69f9f94276f02419132af560f4f93ca0abbd
+checking NetworkDefs 5d6d8873affdd05c375a02df057a5f3e7a646f1ab4d20e92f63683e2244b7ef3
+checking Rows 1cb5a9c75b69ab803a4d955c4b419fb1c3ce2a0741f168179bdd6cc122a727ac
+checking Layout 5be5a5e3c612c53b576c55ceafdba7ff89c6839758c388780e53250649f9c949
+checking StarBalance 65d30346d28a3c47e176132ae6933a0e2744fb9c9753d410170c4d47efbc3153
+checking Star 9615b7d38fe69c1f9b12bfd23547acb24d32ce95cd0ecd19d682f927076d38b0
+'NRed.Body.star_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+checking Source 23cab2adab5142f5d5f37fd91eaab0ce5ba636409b7ca67cbd276ddf7c6bab69
+'NRed.Circuit.run_correct' depends on axioms: [Quot.sound]
+'NRed.Circuit.run_unique' depends on axioms: [Quot.sound]
+'NRed.Circuit.bad_iff' depends on axioms: [propext, Quot.sound]
+'NRed.Circuit.counterexample_iff' depends on axioms: [propext, Quot.sound]
+'NRed.Circuit.sat_iff' depends on axioms: [propext, Quot.sound]
+'NRed.Circuit.dep_disjoint' does not depend on any axioms
+'NRed.Circuit.dep_nonempty' does not depend on any axioms
+'NRed.Circuit.size_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+checking Graph f950d0400dc953d70290c350e081c3e4da51700825d79f44f2874817c25e0013
+checking Size 72169850f3e256fb26d693faa343ae75dd16fcd1a0a3fb67374c36e881a2ae10
+'NRed.Circuit.card_idx' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.Circuit.bits_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+checking MainRow 306576b591b160d7546bb0c7a44f9b8a2cb62e2c84e9c8f352622a58fad8c180
+checking LongRow 53c49168a2e5884fa056e501e65dead3f02cae4b393fe9eae1dbe2d0d2860a88
+'NRed.long_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.long_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.long_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+checking TriRow c7e4d6c027a732c1d009ece9a44b28ed5ba7a4a2b7b1595609e2aeb509e6101f
+'NRed.tri_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.tri_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.tri_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+checking AggRow 0b01bd03fd5139789d190fef1d2b11005b18cc7ee2c7642c55be786a46d64a07
+'NRed.agg_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.agg_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.agg_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+checking Extract 07c0a1e6eccd6156c0679645f31134d8e7eb0c4e11baedd4dd6f245583e1aaf6
+checking NetworkRows f3a5e13f166f4372c5cfe1153cb8cced0df74f7895ac41dcbff41d8a385e4468
+checking Gadgets 989dcadb771f728d06cf7a7ea88fcc43765949e813929982b202fcf76a487b9c
+'NRed.WirePack.transmission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.goodWire_full' does not depend on any axioms
+'NRed.goodWire_clear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.SwitchPack.pick_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.SwitchPack.transmission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.goodSwitch_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.goodSwitch_state' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.goodSwitch_clear' depends on axioms: [propext, Classical.choice, Quot.sound]
+checking NetworkDecode af89e76880618d80c6b78d05f5fc842e04684833cd9e0770ee4d10d909546fcb
+checking NetworkGlue 9ff564f7ecc6b045fdcaceb54e287464cd81a876076495a79f26f0e3b47228e9
+checking Network 3e05f9af12035f6043dddd81e2b3d4d2ff2bb4b9d0f934eec61dcb0b2d180eef
+'NRed.Net.Strong.good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.Pack.Good.solves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.Net.of_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+checking Bridge 3612b1ba954ab54e5768f1354d09816d98a26a931680b051e0050ad5be7d795b
+'NRed.Net.fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.Net.possible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.Net.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.Net.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+checking Reindex bb26b8bd95feb19e1afe1be9e8e2df2ea69535d50771153a653663c47c9b60df
+checking Reduction 01998f7a267b9bfcae70d07b76de4e5558e87a739e8695ea3aacc79d3921a1b3
+'NRed.Circuit.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.Circuit.binary_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.Circuit.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+checking Enumerate 6b4b790d4af3cc8fe88dc267d7c831c597740563db3b1c2f9373dbbf6beac0a7
+(7992985823, 0, 10, 11, 123456, 7992985822, 7)
+checking DecideMatrix e98160c434bcc467b917ea0d047bf07e0d95d37e718174f5931a47fd684f6f7c
+'NRed.Circuit.entryBit' depends on axioms: [propext, Quot.sound]
+'NRed.Circuit.entryBit_spec' depends on axioms: [propext, Quot.sound]
+checking Final 8ce0faf77ccf36cd71092e0fda7fd25bfcc172428d23c973b8122ee321d22462
+NRed.Instance.end_to_end {u m : ℕ} (D : NRed.Instance u m) :
+  NRed.Circuit.order u m ^ 2 ≤ (8 * (u + m) + 32) ^ 16 ∧
+    ((∃ f,
+        (∀ (i : NRed.Ix) (x y : Fin u → Bool), (∀ (j : Fin u), D.mask i j = true → x j = y j) → f i x = f i y) ∧
+          ∀ (x : Fin u → Bool), (D.circuit.eval x fun i => f i x) = true) ↔
+      ∃ F,
+        Function.Bijective F ∧
+          ∀ (i j : Fin (NRed.Circuit.order u m)), (∃ x, F x i ≠ F (Function.update x j !x j) i) ↔ D.matrix i j = true)
+'NRed.Instance.matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.Instance.end_to_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.Instance.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+checking Smoke 0fbb320140736bdeef838d8da00f1f689aa0546d9800c63eff0930bcf080a1b8
+(153153012, true, false, false, true)
+'NRed.Smoke.yes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NRed.Smoke.no' depends on axioms: [propext, Classical.choice, Quot.sound]
+OK 29 modules: Base, Locality, Wire, GadgetDefs, NetworkDefs, Rows, Layout, StarBalance, Star, Source, Graph, Size, MainRow, LongRow, TriRow, AggRow, Extract, NetworkRows, Gadgets, NetworkDecode, NetworkGlue, Network, Bridge, Reindex, Reduction, Enumerate, DecideMatrix, Final, Smoke

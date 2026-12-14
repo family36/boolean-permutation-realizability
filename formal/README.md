@@ -7,7 +7,7 @@ The source [Wire.lean](Wire.lean) uses Boolean triples and independently chosen 
 - `Wire.controlled`: after fixing controls, one of the two branches of a three-row switch transmits. The only required rigidity is that changing its state cannot be hidden with both branch inputs unchanged.
 - `Wire.forced`: if every possible branch is prescribed by a nonconstant Boolean function of the controls, then a local first difference equals that function.
 
-These statements do **not** constitute a Lean formalization of the complexity classifications. The circuit encoding, quantified choices, global assembly of differences, decoding, graph and size bounds, complexity classes, ANF and Walsh calculations are arguments in the paper.
+These four local results alone do **not** constitute a Lean formalization of the complexity classifications. A separate [supplement](reduction/README.md) now verifies a simplified unrestricted reduction end to end, with a polynomial output-size bound. The sparse strengthening and formal complexity-class and machine-time arguments remain outside that verification.
 
 ## Reproduce
 

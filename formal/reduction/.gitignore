@@ -1,0 +1,4 @@
+.check/
+__pycache__/
+*.olean
+*.ilean
